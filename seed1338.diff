@@ -1,0 +1,4 @@
+70c70
+<   --log-interval 10 --eval-interval 250 --eval-sequences 128 --save-interval 1000 --seed 1337 \
+---
+>   --log-interval 10 --eval-interval 250 --eval-sequences 128 --save-interval 1000 --seed 1338 \
