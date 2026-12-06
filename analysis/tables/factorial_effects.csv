@@ -1,0 +1,6 @@
+effect,ce_change
+Warmup effect at default LR,0.010190486907958984
+Warmup effect at higher LR,0.006043434143066406
+LR effect at short warmup,-0.009908363223075867
+LR effect at long warmup,-0.014055415987968445
+Interaction effect,-0.004147052764892578
