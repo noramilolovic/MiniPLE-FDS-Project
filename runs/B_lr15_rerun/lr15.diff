@@ -1,0 +1,4 @@
+66c66
+<   --lr 6e-4 --muon-lr 8e-4 --warmup-tokens "$warmup_tokens" \
+---
+>   --lr 9e-4 --muon-lr 1.2e-3 --warmup-tokens "$warmup_tokens" \
