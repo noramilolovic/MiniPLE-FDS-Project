@@ -220,7 +220,7 @@
     "preprocessing_seconds": null,
     "peak_allocated_gib": 19.24,
     "peak_reserved_gib": null,
-    "peak_logged_memory_gib": null
+    "peak_logged_memory_gib": 19.24
   },
   "environment": {
     "gpu_model_and_uuid": "1x NVIDIA RTX 3090; UUID not recorded.",
