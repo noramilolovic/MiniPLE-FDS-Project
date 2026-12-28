@@ -65,13 +65,13 @@ Source revision: course baseline commit `ab78ea34b49edc000e8dc05128857ce6b036c72
 
 ## Results
 
-| Configuration | Total / trainable params | Consumed tokens | Fixed CE (official) | Target reached? (below control 3.00824) | Time to target | GPU-hours | Peak VRAM |
+| Configuration | Total / trainable params | Consumed tokens | Fixed CE (official) | Target reached? (below control 3.00824) | Time to target | GPU-hours | Peak allocated VRAM |
 |---|---:|---:|---:|---|---|---:|---:|
-| Control (supplied, seed 1337) | 146,496,016 / same | 2,999,910,400 | 3.00824 | reference | n/a (Track A) | 10.6 (course machine) | not measured |
-| Control, seed 1338 | same | 2,999,910,400 | 3.00602 | – (noise estimate) | n/a | ~12 | not measured |
-| A: warmup 10% | same | 2,999,910,400 | 3.01843 | no (+0.0102) | n/a | ~12.1 | not measured |
-| B: LR ×1.5 (rerun) | same | 2,999,910,400 | **2.99781** | yes (−0.0104; 4.7 δ) | n/a | ~10.6 | not measured |
-| C: both | same | 2,999,910,400 | 3.00438 | yes (−0.0039; 1.7 δ), but 0.0066 worse than B | n/a | ~12.1 | not measured |
+| Control (supplied, seed 1337) | 146,496,016 / same | 2,999,910,400 | 3.00824 | reference | n/a (Track A) | 10.6 (course machine) | 19.25 GiB |
+| Control, seed 1338 | same | 2,999,910,400 | 3.00602 | – (noise estimate) | n/a | ~12.2 | 19.24 GiB |
+| A: warmup 10% | same | 2,999,910,400 | 3.01843 | no (+0.0102) | n/a | ~12.1 | 19.25 GiB |
+| B: LR ×1.5 (rerun) | same | 2,999,910,400 | **2.99781** | yes (−0.0104; 4.7 δ) | n/a | ~10.6 | 19.24 GiB |
+| C: both | same | 2,999,910,400 | 3.00438 | yes (−0.0039; 1.7 δ), but 0.0066 worse than B | n/a | ~12.1 | 19.25 GiB |
 
 All candidate runs use seed 1337 and a single seed (preliminary). The control rows are labelled: the seed-1337 control is supplied; the seed-1338 run is ours. Run B's perplexity is 20.04. Exact values: A 3.0184344, B 2.9978101, C 3.0043790. Checkpoint SHA256 hashes are in the artifact index.
 
@@ -84,7 +84,7 @@ All candidate runs use seed 1337 and a single seed (preliminary). The control ro
 | ARC-Easy (acc) | 54.63 | 53.03 | 54.67 | 54.25 |
 | ARC-Challenge (acc_norm) | 26.37 | 26.02 | 27.13 | 24.32 |
 
-**Curves.** `fig_ce_vs_tokens` / `val_ce_table.csv` show validation CE against consumed tokens for all runs (data in the CSV); the schedule plot marks the stage boundaries (warmup, stable stage to update 12,817 = 2.1B tokens, cooldown to 3.0B) and the data-mixture boundaries (1.5B and 2.1B tokens). 
+**Curves.** `analysis/figures/validation_ce_comparison.png` (data: `analysis/tables/validation_curves.csv`) shows validation CE against consumed tokens for all runs; `analysis/figures/learning_rate_comparison.png` shows the learning-rate schedules and `analysis/figures/training_loss_comparison.png` the training objectives split by candidate count (data: `analysis/tables/training_loss_curves.csv`). Scripts to regenerate them are in `analysis/`.
 
 ## Interpretation
 
@@ -116,9 +116,9 @@ All candidate runs use seed 1337 and a single seed (preliminary). The control ro
 | Run B first run (checkpoint lost) | SHA256 `bf5021b77a53731327899625353c6ee130a539b8a34687a0e6800d7a3b194311` (logs and evaluation kept) |
 | Run C checkpoint | SHA256 `438d49fae760441613cc07a1e192345e3c81356c74d04c4240172fbeae4c6c22` |
 | Control seed 1338 checkpoint | SHA256 not recorded (trainer validation only) |
-| Raw logs and evaluations | `runs/<run>/metrics.jsonl`, `eval_loss.json`, `evaluation.json` (B rerun: `validation.json`, `evaluation.json`, `metrics.jsonl`; no `train.log` kept) |
+| Raw logs and evaluations | `runs/<run>/metrics.jsonl`, `train.log`, `eval_loss.json`, `evaluation.json` (all runs, including `runs/B_lr15_rerun/`); the control seed 1338 has `metrics.jsonl` and `train.log` only, and the pilots have `metrics.jsonl`, `train.log` and `prepare.log` |
 | Data and manifests | `data_sha256_check.txt`, `baselines/3b/data.sha256`, tokenizer and validation hashes in the evaluation JSONs |
-| Code | `lr15.diff`, `train_lr15.sh`, `tests/test_lr_schedule.py`, plots and `val_ce_table.csv`, analysis scripts by Rupal (`analysis/`) |
+| Code | `lr15.diff`, `train_lr15.sh`, `tests/test_lr_schedule.py`, analysis scripts, figures and tables (`analysis/`) |
 | Metadata | `result.json`, `PROPOSAL.md` with the ledger |
 | Checkpoint storage | Course artifact storage, not Git.|
 
