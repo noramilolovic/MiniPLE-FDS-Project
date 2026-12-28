@@ -218,7 +218,7 @@
       "One recorded start and completion; resume=null in the start record."
     ],
     "preprocessing_seconds": null,
-    "peak_allocated_gib": null,
+    "peak_allocated_gib": 19.24,
     "peak_reserved_gib": null,
     "peak_logged_memory_gib": null
   },
@@ -254,7 +254,7 @@
     "Run B is the best observed candidate among the tested configurations, but treatment comparisons use one seed and do not establish statistical significance.",
     "The seed-1338 control has a final trainer validation result, not an independently confirmed frozen evaluation.",
     "The training environment record is incomplete.",
-    "Peak allocated and reserved VRAM values are unavailable for the rerun.",
+    "Peak reserved VRAM values are unavailable for the rerun.",
     "Exact total billed GPU hours and per-run monetary costs are unavailable.",
     "The exact training launch command and training-time source revision have not been independently recovered.",
     "The report must disclose the remaining limitations in artifact and environment reproducibility.",
