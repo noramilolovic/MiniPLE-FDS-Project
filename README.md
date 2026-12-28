@@ -1,107 +1,136 @@
-# MiniPLE: small language models, measurable improvements
-
-Build and test an improvement to a **146,496,016-parameter language model** on **one NVIDIA RTX 3090 (24 GB)**. Choose one main track, state a hypothesis, run controlled experiments, and explain what the evidence supports. A well-explained negative result is a valid research outcome.
-
-**3B and 50B refer to training tokens, not model parameters.** Both supplied checkpoints have the same 146.5M-parameter architecture. The default command trains a new model from random initialization for approximately 3B tokens. It does not load either supplied checkpoint.
-
-## Source, prepared data, and optional checkpoints
-
-Get the source from the public [spindro/miniple-challenge repository](https://github.com/spindro/miniple-challenge) and the optional checkpoints from [release v1.1.0](https://github.com/spindro/miniple-challenge/releases/tag/v1.1.0). The source checkout includes code, documents, assignment and historical results, and the **frozen validation file and tokenizer**. The two full training checkpoints are separate release assets. **Scratch training needs neither checkpoint.** Download the prepared **3B training data** as three separate assets from [data release `data-3b-v1`](https://github.com/spindro/miniple-challenge/releases/tag/data-3b-v1). Training data is kept out of Git. See [downloads and attribution](docs/DISTRIBUTION.md).
-
-Start with the **current main branch** and follow [the installation guide](docs/SETUP.md): create the environment, verify the bundled references, download and validate the prepared 3B data, then launch your candidate experiment. Source tag `v1.1.0` predates the data downloader; the checkpoint release remains `v1.1.0`. The supplied requirements include the verified data-preparation dependency, `datasets==5.0.1`.
-
-Follow [the download and distribution guide](docs/DISTRIBUTION.md). No GitHub account or invitation is required to download the public assignment. Download only what your experiment uses:
-
+# MiniPLE Challenge, Track A: learning-rate schedule at a fixed token budget
+ 
+Team: Nora Milolović, Anđela Bokun, Rupal Sharma.
+This repository is our fork of the course starter
+([spindro/miniple-challenge](https://github.com/spindro/miniple-challenge)). 
+ 
+## Question
+ 
+Track A: can the same 146.5M-parameter model, trained on the same data for the same
+2,999,910,400 tokens, reach a lower **final full-vocabulary validation cross-entropy (CE)** if only the
+learning-rate schedule changes?
+ 
+| Run | Change vs. the supplied recipe | Hypothesis |
+|---|---|---|
+| A | warm-up 62 → 1,832 updates (0.34% → 10% of training) | **H1:** the longer warm-up lowers final CE |
+| B | peak learning rates ×1.5 (Muon 8e-4 → 1.2e-3, AdamW 6e-4 → 9e-4) | **H2:** raising both peak LRs by 1.5× lowers final CE |
+| C | both | **H3:** C beats B by more than δ |
+ 
+Everything else is fixed: data and data order, architecture, tokenizer, batch (163,840 tokens), 18,310 updates, seed 1337.
+The longer warm-up is taken out of the stable phase; the cooldown (starts at update 12,817) does not move.
+ 
+**Decision rule (set before analysing the candidate runs).** δ = |CE(supplied control, seed 1337) − CE(our control rerun, seed 1338)|
+= |3.0082440 − 3.0060199| = 0.002224. A change is *supported* if CE < 3.00602, *inconclusive* between 3.00602 and 3.00824,
+*rejected* if CE ≥ 3.00824. δ comes from a single pair of runs: it is a practical decision margin, not a statistical confidence interval.
+ 
+## Results (seed 1337, one seed: preliminary)
+ 
+| Run | Final validation CE ↓ | Δ vs. control | Verdict | Training time (h) |
+|---|---:|---:|---|---:|
+| Control (supplied) | 3.00824 | – | reference | – |
+| Control rerun (seed 1338) | 3.00602 (trainer validation) | −0.0022 | defines δ | 12.21 |
+| A: warm-up 10% | 3.01843 | +0.0102 | rejected | 12.09 |
+| **B: peak LR ×1.5 (rerun, final)** | **2.99781** | **−0.0104 (≈4.7 δ)** | **supported** | 10.58 |
+| C: both | 3.00438 | −0.0039 | supported vs. control, but 0.0066 worse than B, so H3 rejected | 12.06 |
+ 
+* The first run B reached CE 2.99834; its checkpoint was lost before being copied off the rented machine, so B was repeated with
+  identical settings and seed (CE 2.99781, a difference of 0.0005 ≈ 0.24 δ). Both runs are kept: `runs/B_lr15/` (first) and
+  `runs/B_lr15_rerun/` (final, selected checkpoint).
+* Zero-shot benchmarks (secondary, differences are small and mixed; no downstream gain is claimed). Control / A / B / C:
+  HellaSwag acc_norm 32.60 / 32.46 / 32.93 / 33.38, PIQA acc 64.85 / 63.98 / 63.93 / 63.93,
+  ARC-Easy acc 54.63 / 53.03 / 54.67 / 54.25, ARC-Challenge acc_norm 26.37 / 26.02 / 27.13 / 24.32.
+* Training times are elapsed training time reported from the logs, not billed rental hours.
+ 
+**Final model (Run B rerun):** `runs/B_lr15_rerun`, CE 2.9978101179003716 (perplexity 20.0416) on the frozen validation set,
+checkpoint SHA256 `6bced2130b2d2108527a8fcbad9633d53ba842b8381f76b61a52728a0c205d38`.
+Checkpoints are not stored in Git (see [Artifacts](#artifacts)).
+ 
+## Pilots
+ 
+Before the full runs we ran a learning-rate sensitivity check at 10% scale (1,830 updates, warm-up 1M tokens, seed 1337, about 1.1 h each):
+ 
+| Peak LR factor | Validation CE |
+|---|---:|
+| ×0.5 | 3.7082 |
+| ×1.0 | 3.5044 |
+| ×1.5 | 3.4448 |
+ 
+Pilot data is prepared separately because the downloaded 3B corpus has the mixture boundary fixed at 1.5B tokens:
+ 
 ```bash
-# Reference evaluation: download only the 3B-token checkpoint.
-python3 scripts/download_checkpoints.py --checkpoint 3b
-python3 scripts/verify_artifacts.py --checkpoints 3b
-
-# E/F adaptation: use --checkpoint 50b and verify --checkpoints 50b instead.
+python -u prepare_data.py --out-dir data/pilot10 --stage1-tokens 210000000 --decay-tokens 90000000 \
+  --mix-start-tokens 150000000 --val-tokens 5000000 \
+  --validation-reference baselines/validation/val_l2.bin --tokenizer-json baselines/validation/tokenizer.json
+ 
+export DATA_DIR=data/pilot10 STAGE1_TOKENS=210000000 DECAY_TOKENS=90000000 MIX_START_TOKENS=150000000 WARMUP_TOKENS=1000000
+OUT_DIR=runs/pilot_lr05 bash scripts/train_lr05.sh
+OUT_DIR=runs/pilot_lr10 bash scripts/train.sh
+OUT_DIR=runs/pilot_lr15 bash scripts/train_lr15.sh
 ```
-
-The downloader reads its repository and release tag from `distribution.json` and verifies each checkpoint against the supplied SHA256 manifest before installing it.
-
-## Choose a track
-
-| Track | Main question | Starting point | Primary result |
-|---|---|---|---|
-| A — Quality at equal tokens | Can you learn a better model from the same token budget? | Random initialization | Lower fixed held-out next-token loss at 2,999,910,400 tokens |
-| B — Token efficiency | Can you reach the baseline quality with fewer tokens? | Random initialization | Fewer tokens to validation loss ≤ 3.0082439556717873 |
-| C — Training speed | Can you reach that quality sooner on one 3090? | Random initialization | Less elapsed training time to the same target |
-| D — Data mixtures | Can better data selection or ordering improve learning? | Random initialization | A declared A, B, or C objective, with the model recipe controlled |
-| E — Instruction tuning | Can you turn the 50B base model into a useful instruction follower? | Supplied 50B checkpoint | Held-out instruction-following quality and retained base capabilities |
-| F — Italian | Can you produce a useful Italian model? | 50B checkpoint for adaptation, or a separately reported 3B scratch run | Italian quality, token efficiency, and English retention |
-
-Architecture, optimizer, and systems ideas include MoEs, n-gram features, learning-rate or optimizer changes, training-speedrun techniques, and multi-token prediction. These are options, not a required checklist. See [the complete track briefs](docs/TRACKS.md).
-
-## Start here
-
-1. Read [setup and commands](docs/SETUP.md), then inspect [the baseline](docs/BASELINE.md).
-2. Read [comparison rules](docs/PROTOCOL.md) before choosing your metric.
-3. Study [how the code works](docs/CODE_GUIDE.md) and the [reading guide](docs/READING.md).
-4. Fill in [your experiment proposal](templates/PROPOSAL.md) and make one small, testable change.
-5. Submit the [report](templates/REPORT.md), raw results, code, and model artifacts described in [deliverables](docs/DELIVERABLES.md).
-
-Agents working in this folder should read [AGENTS.md](AGENTS.md). Course staff should read [INSTRUCTOR.md](docs/INSTRUCTOR.md).
-
-The [classroom presentation](presentation/README.md) includes an editable PowerPoint with speaker notes and a PDF copy.
-
-## First commands
-
-On the allocated Linux machine, clone the assignment and prepare the environment and data:
-
+ 
+## Reproducing the runs
+ 
+Setup follows [`docs/SETUP.md`](docs/SETUP.md) (single RTX 3090, PyTorch 2.8.0+cu128). Note: on a fresh install, `tokenizers`
+resolved to 1.0.0, which breaks `tokenizer_utils.py` (`get_vocab_size` missing); we used `pip install "tokenizers<1.0"` (0.23.3).
+ 
 ```bash
-git clone https://github.com/spindro/miniple-challenge.git
-cd miniple-challenge
 python3 scripts/check_starter.py
 python3 scripts/verify_artifacts.py --checkpoints none
-bash scripts/install.sh
-source .venv/bin/activate
-python -m unittest discover -s tests -v
+bash scripts/install.sh && source .venv/bin/activate
+python -m unittest discover -s tests -v          # includes tests/test_lr_schedule.py
 python scripts/download_data.py
 python train.py --data-dir data/ultrafineweb_3b --validate-data-only
 (cd data/ultrafineweb_3b && sha256sum --check ../../baselines/3b/data.sha256)
 ```
-
-After preparation and parity checks, make and record your experimental change before launching your candidate on an allocated GPU. Reproducing the unchanged baseline is optional when the supplied control meets your track's parity conditions:
-
+ 
+Training commands (`scripts/train.sh` reads its configuration from environment variables; the exact arguments of every run are in the `start`
+record of its `metrics.jsonl`):
+ 
 ```bash
-GPU_ID=0 OUT_DIR=runs/my_candidate_3b bash scripts/train.sh
+# control rerun (seed 1338)
+OUT_DIR=runs/control_1338 GPU_ID=0 bash scripts/train_seed1338.sh
+# A: longer warm-up (300M tokens = 1,832 updates)
+OUT_DIR=runs/A_warmup10 GPU_ID=0 WARMUP_TOKENS=300000000 bash scripts/train.sh
+# B: peak learning rates x1.5
+OUT_DIR=runs/B_lr15_rerun GPU_ID=0 bash scripts/train_lr15.sh
+# C: both
+OUT_DIR=runs/C_both GPU_ID=0 WARMUP_TOKENS=300000000 bash scripts/train_lr15.sh
 ```
-
-The prepared corpus is about **6.02 GB**, split into three roughly **2.01 GB** downloads. Allow about **12 GB free** during download/extraction, plus environment and checkpoint space; installed data uses about 6 GB. Reconstruction from pinned upstream sources remains an [alternative](docs/SETUP.md#alternative-reconstruct-from-upstream-sources). For A/B, you may use the supplied assignment baseline as the unchanged control without retraining it after all four full training-stream SHA256s match its canonical data manifest. Keep the frozen tokenizer/validation, source order, mixture, token accounting and seed 1337 fixed, and disclose software and numerical differences. Otherwise run an unchanged control on your corpus. For C, use the supplied timing only when the documented hardware, software, cache state, timer boundaries and comparison endpoint match; otherwise run a matched reference. The supplied complete-run endpoint is not a verified earliest saved time-to-target. For D, the supplied default-data run may be the control arm when other conditions match; otherwise run a control that isolates the intentional data change. See [the baseline](docs/BASELINE.md) and [setup](docs/SETUP.md).
-
-## Supplied reference results
-
-| Reference | Parameters | Predicted training tokens | Fixed L2 validation CE ↓ | Perplexity ↓ |
-|---|---:|---:|---:|---:|
-| Assignment 3B | 146,496,016 | 2,999,910,400 | 3.008244 | 20.251806 |
-| 50B | 146,496,016 | 49,999,872,000 | 2.799718 | 16.440013 |
-
-![Assignment 3B training and validation curves](baselines/3b/losses.png)
-
-The training plot includes sampled-softmax objectives with different candidate counts. Their losses are diagnostic curves; **the common comparison metric is full-vocabulary next-token cross-entropy on the frozen validation set**. Auxiliary MTP or MoE losses must be reported separately.
-
-## Folder contents
-
+ 
+`scripts/train_lr15.sh` differs from `scripts/train.sh` only in line 66 (`--lr 6e-4 --muon-lr 8e-4` → `--lr 9e-4 --muon-lr 1.2e-3`),
+see `runs/B_lr15_rerun/lr15.diff`; `scripts/train_seed1338.sh` differs only in the seed (`seed1338.diff`).
+Evaluation: `scripts/evaluate_loss.py` (frozen validation CE) and `scripts/evaluate.py` (zero-shot benchmarks, no sample limit).
+ 
+## Repository layout
+ 
 ```text
-AGENTS.md                 Instructions for coding agents
-docs/                     Track briefs, protocol, setup, background, readings
-templates/                Proposal, report, and machine-readable result template
-model.py, train.py, ...   Editable training implementation
-scripts/                  Install, train, check, evaluate, generate
-distribution.json         Repository and release used by the checkpoint downloader
-data_distribution.json    Separate prepared-data release and integrity manifest
-tests/                    CPU checks for loss, data, and artifact integrity
-data/ultrafineweb_3b/      Downloaded prepared 3B corpus; excluded from Git
-baselines/3b/             Assignment control, canonical data hashes, optional checkpoint
-baselines/historical_3b_20261022/  Archived original 3B evidence
-baselines/50b/            Original results/provenance; optional downloaded checkpoint
-baselines/validation/     Frozen validation set and tokenizer, included in Git
-runs/                     Your experiments; create a fresh directory for each run
+README.md                 This file
+docs/                     Course documents (unchanged), incl. DELIVERABLES.md and PROTOCOL.md
+scripts/                  Course scripts + train_lr15.sh, train_lr05.sh, train_seed1338.sh (our learning-rate variants)
+runs/control_1338/        Control rerun, seed 1338: metrics.jsonl, train.log, status
+runs/A_warmup10/          Run A: metrics, logs, eval_loss.json, evaluation.json
+runs/B_lr15/              Run B, first attempt (checkpoint lost)
+runs/B_lr15_rerun/        Run B rerun = final model
+runs/C_both/              Run C
+runs/pilot_lr05|10|15/    10%-scale pilots (metrics, logs, data-preparation logs)
+PROPOSAL.md, REPORT.pdf   Proposal with experiment ledger, final report (see "To be completed")
 ```
-
-The default size band is **131,846,415–161,145,617 total parameters** (±10%). Every stored expert and learned lookup entry counts. See the protocol for tied weights, auxiliary heads, and adaptation tracks. Dates, team size, and the available GPU-hour budget are supplied by the instructor; no deadline or allocation is implied by these files.
-
-The supplied A/B control need not be retrained when the documented parity conditions hold. The classroom slides retain historical reference figures; this README and the protocol define the current target.
+ 
+Each run folder contains `metrics.jsonl` (all training and validation records; the first line holds the full configuration),
+`train.log`, and, for completed full runs, `eval_loss.json` (frozen-validation CE with file hashes) and `evaluation.json` (zero-shot benchmarks).
+ 
+## Limitations
+ 
+* One seed per configuration; δ comes from two control runs (one of which is trainer validation, not a separate frozen evaluation) and ran on different hardware. Results are preliminary.
+* B only varies one factor (×1.5) at full scale; the higher learning rate also scales Muon's weight shrinkage by 1.5, and a longer warm-up shortens the stable phase (12,755 → 10,985 updates), so those effects cannot be isolated.
+* The B rerun repeats the same seed; it does not show robustness across seeds.
+* All results are on the public frozen validation set (no held-out test set was provided).
+* Environment records are incomplete (driver version, CPU/RAM, peak reserved memory); total billed GPU hours and cost per run were not recorded.
+* The exact launch command and source revision used for the B rerun were not recorded; the configuration is in the `start` record of its `metrics.jsonl`.
+ 
+## Artifacts
+ 
+Large files are not committed to Git (`*.pt` is ignored). Final checkpoint: `runs/B_lr15_rerun/final_l3_mix.pt`,
+SHA256 `6bced2130b2d2108527a8fcbad9633d53ba842b8381f76b61a52728a0c205d38`.
+ 
+ 
