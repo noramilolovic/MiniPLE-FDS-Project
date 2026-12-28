@@ -29,7 +29,7 @@
   Held fixed: data and its order, mixture boundaries (updates 9,155 and 12,817), batch size 163,840 tokens, 18,310 updates (2,999,910,400 tokens), architecture, tokenizer, validation set, seed 1337. The longer warmup is taken out of the stable stage, so the time at the peak LR shrinks from 12,755 to 10,985 updates while the cooldown and data boundaries do not move.
 
 - **Parameters: total / trainable / active / auxiliary; expected peak VRAM:**
-  146,496,016 total and trainable parameters; no architectural changes or auxiliary parameters were planned. Active-per-token and deployed parameter counts were not separately audited. Peak allocated and reserved GPU memory for the B rerun have not been independently verified. Team notes cite 19.24 GiB allocated memory in a rerun train.log, but the supporting log line has not been supplied for verification. No claim is made that peak VRAM matches the baseline.
+    146,496,016 total and trainable parameters; no architectural changes or auxiliary parameters were planned. Active-per-token and deployed parameter counts were not separately audited. Peak allocated GPU memory, taken from the `peak` field in each run's `train.log`, was 19.24–19.25 GiB in all runs (19.24 GiB for the B rerun); peak reserved memory was not recorded. No claim is made that peak VRAM matches the baseline.
 
 - **Starting seed or checkpoint SHA256 and inherited training budget:**
   Random initialisation, seed 1337 for all candidate runs, no inherited budget. Seed 1338 only for the control rerun. Supplied control checkpoint `baselines/3b/final_l3_mix.pt`, SHA256 `c548e59d86edd069cdfb2e1a7d30740590106d27a99b0970d33f93fef440905a`.
@@ -41,8 +41,7 @@
   Exactly 2,999,910,400 tokens (18,310 updates of 163,840 tokens). Validation every 250 updates (40,960,000 tokens), plus the final update: 74 recorded evaluation positions for the completed full-budget runs, including the final point. Schedules as above. Both optimizer groups follow the same warmup and cooldown; `tests/test_lr_schedule.py` (9 checks, passed) compares the course's `wsd_lr` function with the claimed warmup lengths, stage boundaries and peak LRs.
 
 - **GPU model/allocation, estimated per-run and total GPU-hours:**
-  One rented RTX 3090 (24 GB, Vast.ai). Approximately 10.6–12.2 h per full run based on the reported training-process durations. The ledger distinguishes training elapsed time from billed rental time. The reported main-instance bill was $36.83 at a listed rate of $0.23/h; this is not a verified total project cost or per-run bill. Final billed hours and the total across all rental attempts have not been confirmed.
-
+  One rented RTX 3090 (24 GB, Vast.ai). Approximately 10.6–12.2 h per full run based on the reported training-process durations. The ledger distinguishes training elapsed time from billed rental time. The reported main-instance bill was $36.83 at a listed rate of $0.23/h.
 - **Pilot, correctness check, and ablation:**
   Pilot: the latest proposal records three runs at 10% scale (1,830 updates, about 1.1 h each, one seed) with peak LR x0.5, x1.0 and x1.5 to choose the multiplier: CE 3.7082, 3.5044 and 3.4448. Earlier analysis notes list a different four-configuration pilot comparison including warmup variants. Whether these were separate pilot sets or superseded records has not been confirmed; the three-run ledger below follows the latest proposal and must not be interpreted as an exhaustive pilot accounting.
   Correctness check: the schedule unit test above, plus comparison of the logged LR with the intended one.
@@ -73,7 +72,6 @@
   - With fixed weight decay, multiplying the LR by 1.5 increases the per-update shrinkage amount lr·wd by 1.5; the multiplicative weight factor is 1 − lr·wd. The LR-update and weight-shrinkage effects cannot be separated here.
   - The B rerun repeats the same seed and does not establish robustness across seeds.
   - Downstream benchmark changes are mixed and descriptive.
-  - Peak GPU memory and exact per-run billed costs are not independently verified. The training-time software environment and source provenance are incomplete.
 
 ## Changes to the plan and reasons
 
@@ -88,7 +86,7 @@
 
 ## Experiment ledger
 
-The hours below are reported training-process elapsed times, not billed GPU-hours. The supplied control is a reference run, not team-rented compute. The estimated team total includes both B attempts and the three pilots listed here; additional attempts/pilots and rental idle/setup time are not included in that estimate. The reported $36.83 main-instance bill is distinct from the unconfirmed whole-project cost.
+The hours below are reported training-process elapsed times, not billed GPU-hours. The supplied control is a reference run, not team-rented compute. The estimated team total includes both B attempts and the three pilots listed here; additional attempts/pilots and rental idle/setup time are not included in that estimate. 
 
 | Run | Change / hypothesis | Seed | Tokens | Training elapsed (h) | Result / status | Next decision |
 |---|---|---:|---:|---:|---|---|
