@@ -1,71 +1,265 @@
 {
   "schema_version": 1,
-  "status": "template_fill_before_submission",
-  "track": null,
-  "run_name": null,
-  "hypothesis": null,
-  "code_revision_or_patch": null,
-  "command": null,
-  "seed": null,
-  "starting_condition": null,
+  "status": "complete",
+  "track": "A",
+  "run_name": "B_lr15_rerun",
+  "hypothesis": "H2: raising both peak learning rates by 1.5x (Muon 8e-4 -> 1.2e-3, AdamW 6e-4 -> 9e-4), with the standard 62-update warmup, lowers final full-vocabulary validation CE below the supplied control (3.0082439556717873) by more than delta = 0.002224.",
+  "code_revision_or_patch": "Course baseline commit and original Run B learning-rate patch lr15.diff are documented by the team; exact rerun training-time source revision not independently verified. Previously recorded local analysis HEAD: e874afc8b07c8228e4ed4d27fd62c38e30be9ec7.",
+  "command": "Rerun arguments and configuration are recorded in runs/B_lr15_rerun/metrics.jsonl (start record). Exact shell launch command not independently recovered.",
+  "seed": 1337,
+  "starting_condition": "Random initialization; scratch training. This run repeats original Run B using the same recorded configuration and seed, after the original checkpoint was lost.",
   "base_checkpoint_sha256": null,
-  "inherited_training_tokens": null,
+  "inherited_training_tokens": 0,
   "parameters": {
-    "unique_total_during_training": null,
-    "trainable": null,
+    "unique_total_during_training": 146496016,
+    "trainable": 146496016,
     "active_per_token": null,
     "auxiliary": null,
     "deployed": null
   },
   "data": {
-    "manifest": null,
-    "tokenizer_sha256": null,
-    "validation_sha256": null,
-    "sources_and_revisions": [],
-    "mixture_by_token_count": null,
+    "manifest": {
+      "path": "baselines/3b/data_manifest.json",
+      "data_fingerprint": "4a82930e7bf492ed1b3e01e7d20327c010858821fb4c4404cf19296fda34f16c"
+    },
+    "tokenizer_sha256": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+    "validation_sha256": "cd9b0e5cbf20e45922905d249a1dfe397d66abe886aa622d2632eaeb604e81a8",
+    "sources_and_revisions": [
+      {
+        "dataset": "openbmb/Ultra-FineWeb",
+        "revision": "02c85641e3d19a854be2e09139c25adaa9518063",
+        "split": "en"
+      },
+      {
+        "dataset": "openbmb/Ultra-FineWeb-L3",
+        "revision": "bc3b1ba986fcaef6871b9790a413b16267c2de0f",
+        "configs": [
+          "Ultra-FineWeb-L3-en-QA-Synthetic",
+          "Ultra-FineWeb-L3-en-Multi-Style-Synthetic"
+        ]
+      }
+    ],
+    "mixture_by_token_count": {
+      "stage1_requested_tokens": 2100000000,
+      "mix_start_requested_tokens": 1500000000,
+      "stable_mix": {
+        "Ultra-FineWeb L2": 0.75,
+        "Ultra-FineWeb-L3 QA Synthetic": 0.125,
+        "Ultra-FineWeb-L3 Multi-Style Synthetic": 0.125
+      },
+      "decay_requested_tokens": 900000000,
+      "decay_mix": {
+        "Ultra-FineWeb L2": 0.5,
+        "Ultra-FineWeb-L3 QA Synthetic": 0.25,
+        "Ultra-FineWeb-L3 Multi-Style Synthetic": 0.25
+      }
+    },
     "nonpadding_token_exposures": null,
     "replayed_tokens": null,
     "auxiliary_prediction_events": null,
     "sft_unmasked_response_tokens": null
   },
   "training": {
-    "effective_batch_tokens": null,
-    "context_length": null,
-    "optimizer_and_schedule": null,
-    "precision": null,
+    "effective_batch_tokens": 163840,
+    "context_length": 2048,
+    "optimizer_and_schedule": {
+      "optimizer": "Muon and AdamW",
+      "adamw_peak_lr": 0.0009,
+      "muon_peak_lr": 0.0012,
+      "warmup_requested_tokens": 10000000,
+      "warmup_updates": 62,
+      "warmup_scheduled_tokens": 10158080,
+      "stage1_requested_tokens": 2100000000,
+      "decay_requested_tokens": 900000000,
+      "mix_start_requested_tokens": 1500000000,
+      "total_updates": 18310,
+      "total_tokens": 2999910400,
+      "sampled_softmax": "pr360",
+      "full_softmax_at_decay": true,
+      "evaluation_interval_updates": 250,
+      "evaluation_sequences": 128
+    },
+    "precision": "BF16",
     "eval_grid_tokens": 40960000,
     "all_attempts_gpu_hours": null
   },
   "evaluation": {
-    "final_ce": null,
+    "final_ce": 2.9978101179003716,
     "target_ce": 3.0082439556717873,
-    "target_reached": null,
-    "preceding_evaluation": null,
-    "qualifying_evaluation": null,
-    "actual_evaluation_token_positions": [],
-    "checkpoint_sha256": null,
-    "benchmark_outputs": [],
+    "target_reached": true,
+    "preceding_evaluation": {
+      "step": 17750,
+      "tokens": 2908160000,
+      "ce": 3.010423183441162
+    },
+    "qualifying_evaluation": {
+      "step": 18000,
+      "tokens": 2949120000,
+      "ce": 3.0028576105833054
+    },
+    "actual_evaluation_token_positions": [
+      40960000,
+      81920000,
+      122880000,
+      163840000,
+      204800000,
+      245760000,
+      286720000,
+      327680000,
+      368640000,
+      409600000,
+      450560000,
+      491520000,
+      532480000,
+      573440000,
+      614400000,
+      655360000,
+      696320000,
+      737280000,
+      778240000,
+      819200000,
+      860160000,
+      901120000,
+      942080000,
+      983040000,
+      1024000000,
+      1064960000,
+      1105920000,
+      1146880000,
+      1187840000,
+      1228800000,
+      1269760000,
+      1310720000,
+      1351680000,
+      1392640000,
+      1433600000,
+      1474560000,
+      1515520000,
+      1556480000,
+      1597440000,
+      1638400000,
+      1679360000,
+      1720320000,
+      1761280000,
+      1802240000,
+      1843200000,
+      1884160000,
+      1925120000,
+      1966080000,
+      2007040000,
+      2048000000,
+      2088960000,
+      2129920000,
+      2170880000,
+      2211840000,
+      2252800000,
+      2293760000,
+      2334720000,
+      2375680000,
+      2416640000,
+      2457600000,
+      2498560000,
+      2539520000,
+      2580480000,
+      2621440000,
+      2662400000,
+      2703360000,
+      2744320000,
+      2785280000,
+      2826240000,
+      2867200000,
+      2908160000,
+      2949120000,
+      2990080000,
+      2999910400
+    ],
+    "checkpoint_sha256": "6bced2130b2d2108527a8fcbad9633d53ba842b8381f76b61a52728a0c205d38",
+    "checkpoint_file_available": true,
+    "benchmark_outputs": [
+      {
+        "benchmark": "HellaSwag",
+        "metric": "acc_norm",
+        "accuracy": 0.3293168691495718,
+        "standard_error": 0.0046900470217194215,
+        "samples": 10042
+      },
+      {
+        "benchmark": "PIQA",
+        "metric": "acc",
+        "accuracy": 0.6392818280739935,
+        "standard_error": 0.01120406480908839,
+        "samples": 1838
+      },
+      {
+        "benchmark": "ARC-Easy",
+        "metric": "acc",
+        "accuracy": 0.5467171717171717,
+        "standard_error": 0.010214901516731604,
+        "samples": 2376
+      },
+      {
+        "benchmark": "ARC-Challenge",
+        "metric": "acc_norm",
+        "accuracy": 0.2713310580204778,
+        "standard_error": 0.012993807727545919,
+        "samples": 1172
+      }
+    ],
     "task_specific_outputs": [],
-    "test_set_status": null
+    "test_set_status": "Zero-shot benchmark evaluation; no separate project test set reported."
   },
   "timing": {
-    "definition": null,
-    "process_to_target_seconds": null,
-    "training_start_to_target_seconds": null,
-    "compile_cache_policy": null,
-    "segments_and_interruptions": [],
+    "definition": "Elapsed wall-clock time between the start and complete events in the rerun metrics.jsonl. Target time refers to the first logged validation meeting the supplied control CE; a saved checkpoint at that crossing is not established. Track A is evaluated at the final fixed-budget checkpoint.",
+    "process_to_target_seconds": 37395.346,
+    "training_start_to_target_seconds": 37395.346,
+    "training_elapsed_seconds": 38087.754,
+    "compile_cache_policy": "torch.compile with max-autotune-no-cudagraphs; cache policy not recorded.",
+    "segments_and_interruptions": [
+      "One recorded start and completion; resume=null in the start record."
+    ],
     "preprocessing_seconds": null,
     "peak_allocated_gib": null,
-    "peak_reserved_gib": null
+    "peak_reserved_gib": null,
+    "peak_logged_memory_gib": null
   },
   "environment": {
-    "gpu_model_and_uuid": null,
+    "gpu_model_and_uuid": "1x NVIDIA RTX 3090; UUID not recorded.",
     "gpu_power_clock_policy": null,
-    "driver_cuda_pytorch": null,
-    "package_versions_file": null,
+    "driver_cuda_pytorch": "PyTorch 2.8.0+cu128 confirmed by evaluation JSON; driver and runtime versions not independently recorded.",
+    "package_versions_file": "environment.txt (incomplete; not a complete training environment lockfile).",
     "cpu_ram_storage": null,
-    "compile_and_thread_settings": null
+    "compile_and_thread_settings": {
+      "compile": true,
+      "compile_mode": "max-autotune-no-cudagraphs",
+      "OMP_NUM_THREADS": 4,
+      "TORCHINDUCTOR_COMPILE_THREADS": 4
+    },
+    "vastai_total_reported_bill_usd": 36.83,
+    "vastai_hourly_rate_usd": 0.23,
+    "billing_scope": "Total reported main-instance bill; not attributable to Run B alone."
   },
-  "correctness_checks": [],
-  "limitations": []
+  "correctness_checks": [
+    "Prepared data SHA256 checks passed for decay_l2.bin, decay_l3_qa.bin, decay_l3_style.bin, stage1_l2.bin, tokenizer.json and val_l2.bin.",
+    "Frozen validation SHA256 matches the protocol reference.",
+    "Tokenizer SHA256 matches the protocol reference.",
+    "All four main experiment configurations record the same data fingerprint.",
+    "Run B completed 18310 updates and 2999910400 predicted tokens.",
+    "Run B evaluation used full-vocabulary cross-entropy on 128 sequences of length 2048, totaling 262144 validation tokens.",
+    "Evaluation JSON reports zero-shot benchmark evaluation with zero truncated requests.",
+    "Rerun metrics.jsonl final validation and runs/B_lr15_rerun/validation.json agree exactly: CE 2.9978101179003716; perplexity 20.041600091217635.",
+    "Rerun logged validation at steps 17750 and 18000 matches the preceding and qualifying evaluation records; 74 evaluation positions are recorded, including the final update."
+  ],
+  "limitations": [
+    "The original Run B checkpoint was lost. The final Run B rerun checkpoint is available locally and its SHA256 matches the frozen validation record. Repeating the same seed does not establish robustness across different seeds.",
+    "Run B is the best observed candidate among the tested configurations, but treatment comparisons use one seed and do not establish statistical significance.",
+    "The seed-1338 control has a final trainer validation result, not an independently confirmed frozen evaluation.",
+    "The training environment record is incomplete.",
+    "Peak allocated and reserved VRAM values are unavailable for the rerun.",
+    "Exact total billed GPU hours and per-run monetary costs are unavailable.",
+    "The exact training launch command and training-time source revision have not been independently recovered.",
+    "The report must disclose the remaining limitations in artifact and environment reproducibility.",
+    "The decision margin delta (approximately 0.002224) comes from only two control runs, one of which has trainer validation rather than a separately confirmed frozen evaluation; it is not a statistical confidence interval.",
+    "Extending warmup shortens the stable high-learning-rate phase. Increasing the peak learning rate also changes Muon's per-update weight shrinkage; these effects cannot be isolated by the tested configurations.",
+    "Downstream benchmark changes are mixed and do not establish a consistent accuracy gain."
+  ]
 }
