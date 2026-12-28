@@ -102,10 +102,14 @@ see `runs/B_lr15_rerun/lr15.diff`; `scripts/train_seed1338.sh` differs only in t
 Evaluation: `scripts/evaluate_loss.py` (frozen validation CE) and `scripts/evaluate.py` (zero-shot benchmarks, no sample limit).
  
 ## Repository layout
- 
+
 ```text
 README.md                 This file
+Track_A_report.pdf        2-page paper (short version of the report)
 docs/                     Course documents (unchanged), incl. DELIVERABLES.md and PROTOCOL.md
+templates/PROPOSAL.md     Filled experiment proposal, with experiment ledger and changes to the plan
+templates/REPORT.md       Long-form report
+templates/result.json     Result metadata of the final run (B rerun)
 scripts/                  Course scripts + train_lr15.sh, train_lr05.sh, train_seed1338.sh (our learning-rate variants)
 runs/control_1338/        Control rerun, seed 1338: metrics.jsonl, train.log, status
 runs/A_warmup10/          Run A: metrics, logs, eval_loss.json, evaluation.json
@@ -113,7 +117,6 @@ runs/B_lr15/              Run B, first attempt (checkpoint lost)
 runs/B_lr15_rerun/        Run B rerun = final model
 runs/C_both/              Run C
 runs/pilot_lr05|10|15/    10%-scale pilots (metrics, logs, data-preparation logs)
-PROPOSAL.md, REPORT.pdf   Proposal with experiment ledger, final report (see "To be completed")
 ```
  
 Each run folder contains `metrics.jsonl` (all training and validation records; the first line holds the full configuration),
